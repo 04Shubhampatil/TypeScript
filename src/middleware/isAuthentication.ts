@@ -25,7 +25,7 @@ const isAuthenticated = async (
       process.env.JWT_SECRET as string
     ) as JwtPayload;
 
-    (req as any).user = { _id: decoded.id };
+ (req as any).user = { id: decoded.id };
 
     next();
   } catch (error: any) {

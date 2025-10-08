@@ -106,4 +106,38 @@ const login = async (req: Request, res: Response) => {
   }
 };
 
-export { registerUser, login };
+const updateUser = async (req: Request, res: Response) => {
+  try {
+const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized access",
+      } as Iresponce);
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(userId, req.body, {
+      new: true,
+      runValidators: true,
+    });
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      } as Iresponce);
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "User updated successfully",
+      data: updatedUser,
+    } as Iresponce);
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Internal server error",
+    } as Iresponce);
+  }
+};
+export { registerUser, login,updateUser };
