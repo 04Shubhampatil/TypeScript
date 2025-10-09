@@ -52,12 +52,12 @@ const registerUser = async (req: Request, res: Response) => {
 
 const login = async (req: Request, res: Response) => {
   try {
-    const { email, userName, password } = req.body;
+    const { email, userName, password, role } = req.body;
 
-    if ((!email && !userName) || !password) {
+    if ((!email && !userName) || !password || !role) {
       return res.status(401).json({
         success: false,
-        message: "username and password required",
+        message: "username,password and role required",
       } as Iresponce);
     }
     const user = await User.findOne({
@@ -85,6 +85,7 @@ const login = async (req: Request, res: Response) => {
       id: user._id,
       userName: user.userName,
       email: user.email,
+      role: user.role,
     };
     return res
       .status(200)
@@ -108,30 +109,26 @@ const login = async (req: Request, res: Response) => {
 
 const updateUser = async (req: Request, res: Response) => {
   try {
-const userId = (req as any).user?.id;
-    if (!userId) {
+    const { userName, email, phone, role } = req.body;
+
+    const userId = (req as any).user?.id;
+    const user = await User.findById(userId);
+    if (!user) {
       return res.status(401).json({
         success: false,
         message: "Unauthorized access",
       } as Iresponce);
     }
 
-    const updatedUser = await User.findByIdAndUpdate(userId, req.body, {
-      new: true,
-      runValidators: true,
-    });
-
-    if (!updatedUser) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      } as Iresponce);
-    }
+    if (userName) user.userName = userName;
+    if (email) user.email = email;
+    if (phone) user.phone = phone;
+    if (role) user.role = role;
+    await user.save();
 
     return res.status(200).json({
       success: true,
       message: "User updated successfully",
-      data: updatedUser,
     } as Iresponce);
   } catch (error: any) {
     return res.status(500).json({
@@ -140,4 +137,4 @@ const userId = (req as any).user?.id;
     } as Iresponce);
   }
 };
-export { registerUser, login,updateUser };
+export { registerUser, login, updateUser };

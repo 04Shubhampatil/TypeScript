@@ -9,7 +9,7 @@ import { isAuthenticated } from "../middleware/isAuthentication.ts";
 const router = Router();
 
 router.post("/register", registerUser);
-router.post("/login",isAuthenticated, login);
-router.put("/update/:id",isAuthenticated, updateUser);
+router.post("/login", login);
+router.post("/update/:id",isAuthenticated, updateUser);
 
 export default router;
