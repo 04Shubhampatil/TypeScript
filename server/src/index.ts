@@ -14,7 +14,8 @@ app.use(bodyParser.json());
 app.use(cookieparser())
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cors({
-    origin:process.env.HOST_URL || "*"
+    origin:process.env.HOST_URL || "*",
+    credentials:true
 }))
 
 

@@ -13,5 +13,6 @@ router.get("/get", isAuthenticated, getBook);
 router.post("/add", isAuthenticated, addBook);
 router.put("/update/:id", isAuthenticated, updateBook);
 router.delete("/delete/:id", isAuthenticated, deleteBook);
+router.get("/search", isAuthenticated, getBook);
 
 export default router;

@@ -1,12 +1,11 @@
 import { Book } from "../models/Book.ts";
 import type { Request, Response } from "express";
 
- interface IResponse {
+interface IResponse {
   success: boolean;
   message: string;
   data?: any;
 }
-
 
 const getBook = async (req: Request, res: Response) => {
   try {
@@ -29,10 +28,34 @@ const getBook = async (req: Request, res: Response) => {
   }
 };
 
+const getSearch = async (req: Request, res: Response) => {
+  try {
+    const { q } = req.query || "";
+    const books = await Book.find({ title: { $regex: q, $options: "i" } }).sort(
+      { createdAt: -1 }
+    );
+    if (!books) {
+      return res.status(401).json({
+        success: false,
+        message: "no books here",
+      } as IResponse);
+    }
+    return res.status(200).json({
+      success: true,
+      message: "All Books Fetch",
+      data: books,
+    } as IResponse);
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ success: false, message: "internal server error" } as IResponse);
+  }
+};
+
 // ADD a new book
 const addBook = async (req: Request, res: Response) => {
   try {
-    const { title, author, publishedYear, description } = req.body;
+    const { title, author, publishedYear, description,posterUrl } = req.body;
 
     // Basic validation
     if (!title || !author || !publishedYear || !description) {
@@ -49,6 +72,8 @@ const addBook = async (req: Request, res: Response) => {
       author,
       publishedYear,
       description,
+      posterUrl
+      
     });
 
     return res.status(201).json({
@@ -105,4 +130,4 @@ const deleteBook = async (req: Request, res: Response) => {
   }
 };
 
-export { getBook, addBook, updateBook,deleteBook };
+export { getBook, addBook, updateBook, deleteBook , getSearch};

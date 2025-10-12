@@ -39,7 +39,6 @@ const registerUser = async (req: Request, res: Response) => {
     return res.status(200).json({
       success: true,
       message: "user register successfully",
-      data: { user: newUser },
     } as Iresponce);
   } catch (error: any) {
     console.log(error.message);
@@ -76,17 +75,25 @@ const login = async (req: Request, res: Response) => {
         message: "incorrect password",
       } as Iresponce);
     }
-
+        if (role !== user.role) {
+            return res.status(400).json({
+                message: "Account doesn't exit with current  role",
+                success: false
+            });
+        }
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET || "", {
       expiresIn: "4h",
     });
 
-    const newUser = {
-      id: user._id,
+    const userData = {
+      _id: user._id,
       userName: user.userName,
       email: user.email,
+      phone: user.phone,
       role: user.role,
     };
+
+    
     return res
       .status(200)
       .cookie("token", token, {
@@ -95,8 +102,8 @@ const login = async (req: Request, res: Response) => {
       })
       .json({
         success: true,
-        message: "user loin",
-        data: { user: newUser },
+        message: `welcom back ${user.userName}`,
+        data: userData,
       } as Iresponce);
   } catch (error: any) {
     return res.status(500).json({
